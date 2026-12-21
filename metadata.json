@@ -1,0 +1,6 @@
+{
+  "name": "T.AFG",
+  "description": "A playable 3D mobile battle royale game set on a coastal island with third-person action, enemy bots, multiple weapons, shrinking safe zones, and touch controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

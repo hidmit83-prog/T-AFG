@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "T.AFG — 3D Mobile Battle Royale",
+  "short_name": "T.AFG",
+  "description": "50-player 3D mobile battle royale optimized for Android with vehicles, weapons, attachments, and offline bots.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1117",
+  "theme_color": "#0b1117",
+  "categories": ["games", "action"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
