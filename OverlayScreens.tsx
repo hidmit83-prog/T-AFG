@@ -28,10 +28,10 @@ import {
   SCOPE_ORDER,
   SCOPE_SPECS,
   type LoadoutAttachments,
-} from '../game/attachments';
-import type { LobbyTab } from '../game/engine';
-import { MAP_CONFIGS, MAP_ORDER, type MapId } from '../game/maps';
-import { CHARACTER_SKINS, SKIN_ORDER, type SkinId } from '../game/skins';
+} from './attachments';
+import type { LobbyTab } from './engine';
+import { MAP_CONFIGS, MAP_ORDER, type MapId } from './maps';
+import { CHARACTER_SKINS, SKIN_ORDER, type SkinId } from './skins';
 import {
   WEAPON_ORDER,
   WEAPON_SPECS,
@@ -40,7 +40,7 @@ import {
   type MatchStats,
   type SavedProfile,
   type WeaponId,
-} from '../game/types';
+} from './types';
 
 export interface LocalProfileEntry {
   id: string;
