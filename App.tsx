@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GameHUD } from './components/GameHUD';
-import { PauseOverlay, ResultOverlay, TitleOverlay, type LocalProfileEntry } from './components/OverlayScreens';
-import { DEFAULT_ATTACHMENTS, type LoadoutAttachments } from './game/attachments';
-import { BattleRoyaleEngine, type LobbyTab } from './game/engine';
+import { PauseOverlay, ResultOverlay, TitleOverlay, type LocalProfileEntry } from './OverlayScreens';
+import { DEFAULT_ATTACHMENTS, type LoadoutAttachments } from './attachments';
+import { BattleRoyaleEngine, type LobbyTab } from './engine';
 import type { MapId } from './game/maps';
-import type { SkinId } from './game/skins';
+import type { SkinId } from './skins';
 import {
   WEAPON_ORDER,
   type Difficulty,
@@ -13,7 +13,7 @@ import {
   type MatchStats,
   type SavedProfile,
   type WeaponId,
-} from './game/types';
+} from './types';
 import {
   getViewportMetrics,
   isFullscreenActive,
@@ -21,7 +21,7 @@ import {
   toggleLandscapeFullscreen,
   type LandscapeRequestResult,
   type ViewportMetrics,
-} from './utils/screen';
+} from './screen';
 
 const PROFILE_STORE_KEY = 'tafg_profiles_store_v1';
 const LEGACY_PROFILE_KEYS = ['tafg_profile_v4', 'tafg_profile_v3', 'tafg_profile_v2', 'tafg_profile_v1'];
