@@ -1,0 +1,280 @@
+
+import React, { useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+
+type Bot = { x: number; y: number; hp: number; cooldown: number };
+type Bullet = { x: number; y: number; vx: number; vy: number };
+
+function Game() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const input = useRef({
+    up: false, down: false, left: false,
+    right: false, shoot: false
+  });
+
+  const game = useRef({
+    x: 100, y: 300, hp: 100,
+    gun: false, ammo: 0,
+    bots: [
+      { x: 650, y: 150, hp: 100, cooldown: 0 },
+      { x: 700, y: 450, hp: 100, cooldown: 0 },
+      { x: 450, y: 500, hp: 100, cooldown: 0 }
+    ] as Bot[],
+    bullets: [] as Bullet[],
+    enemyBullets: [] as Bullet[],
+    lastShot: 0
+  });
+
+  useEffect(() => {
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
+    let frame = 0;
+    let running = true;
+
+    function draw() {
+      if (!running) return;
+      frame++;
+      const g = game.current;
+      const keys = input.current;
+
+      if (keys.up) g.y -= 3;
+      if (keys.down) g.y += 3;
+      if (keys.left) g.x -= 3;
+      if (keys.right) g.x += 3;
+
+      g.x = Math.max(18, Math.min(882, g.x));
+      g.y = Math.max(18, Math.min(582, g.y));
+
+      // Enemy movement and attack
+      g.bots.forEach(bot => {
+        const dx = g.x - bot.x;
+        const dy = g.y - bot.y;
+        const distance = Math.hypot(dx, dy) || 1;
+
+        if (distance > 65) {
+          bot.x += dx / distance * 0.7;
+          bot.y += dy / distance * 0.7;
+        }
+
+        bot.cooldown++;
+        if (bot.cooldown > 100 && distance < 400) {
+          g.enemyBullets.push({
+            x: bot.x, y: bot.y,
+            vx: dx / distance * 2,
+            vy: dy / distance * 2
+          });
+          bot.cooldown = 0;
+        }
+      });
+
+      // Player shooting
+      if (keys.shoot && g.gun && g.bullets.length < 100 &&
+          frame - g.lastShot > 12) {
+        const target = g.bots.find(b => b.hp > 0);
+        if (target && g.ammo > 0) {
+          const dx = target.x - g.x;
+          const dy = target.y - g.y;
+          const d = Math.hypot(dx, dy) || 1;
+          g.bullets.push({
+            x: g.x, y: g.y,
+            vx: dx / d * 9,
+            vy: dy / d * 9
+          });
+          g.ammo--;
+          g.lastShot = frame;
+        }
+      }
+
+      // Player bullets
+      g.bullets = g.bullets.filter(b => {
+        b.x += b.vx; b.y += b.vy;
+        g.bots.forEach(bot => {
+          if (bot.hp > 0 && Math.hypot(b.x-bot.x,b.y-bot.y)<20) {
+            bot.hp -= 25;
+            b.x = -100;
+          }
+        });
+        return b.x >= 0 && b.x <= 900 &&
+               b.y >= 0 && b.y <= 600;
+      });
+
+      // Enemy bullets
+      g.enemyBullets = g.enemyBullets.filter(b => {
+        b.x += b.vx; b.y += b.vy;
+        if (Math.hypot(b.x-g.x,b.y-g.y)<17) {
+          g.hp = Math.max(0, g.hp - 2);
+          b.x = -100;
+        }
+        return b.x >= 0 && b.x <= 900 &&
+               b.y >= 0 && b.y <= 600;
+      });
+
+      // Background
+      ctx.fillStyle = "#253b2b";
+      ctx.fillRect(0, 0, 900, 600);
+
+      ctx.strokeStyle = "#34533b";
+      ctx.lineWidth = 1;
+      for (let x=0; x<900; x+=50) {
+        for (let y=0; y<600; y+=50) {
+          ctx.strokeRect(x,y,50,50);
+        }
+      }
+
+      // Weapon pickup
+      if (!g.gun) {
+        ctx.fillStyle = "#ffd43b";
+        ctx.fillRect(475, 275, 35, 15);
+        ctx.fillStyle = "white";
+        ctx.font = "18px Arial";
+        ctx.fillText("GUN", 470, 260);
+      }
+
+      // Bullets
+      ctx.fillStyle = "#ffe066";
+      g.bullets.forEach(b => {
+        ctx.beginPath();
+        ctx.arc(b.x,b.y,5,0,Math.PI*2);
+        ctx.fill();
+      });
+
+      ctx.fillStyle = "#ff7675";
+      g.enemyBullets.forEach(b => {
+        ctx.beginPath();
+        ctx.arc(b.x,b.y,5,0,Math.PI*2);
+        ctx.fill();
+      });
+
+      // Bots
+      g.bots.forEach(bot => {
+        if (bot.hp <= 0) return;
+        ctx.fillStyle = "#e74c3c";
+        ctx.fillRect(bot.x-13,bot.y-13,26,26);
+        ctx.fillStyle = "white";
+        ctx.fillRect(bot.x-15,bot.y-22,30,4);
+        ctx.fillStyle = "#2ecc71";
+        ctx.fillRect(bot.x-15,bot.y-22,30*bot.hp/100,4);
+      });
+
+      // Player
+      ctx.fillStyle = "#3498db";
+      ctx.beginPath();
+      ctx.arc(g.x,g.y,16,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = "white";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // HUD
+      ctx.fillStyle = "white";
+      ctx.font = "bold 22px Arial";
+      ctx.fillText("T.AFG", 20, 30);
+      ctx.fillText("HP: "+g.hp, 20, 60);
+      ctx.fillText(g.gun ? "AMMO: "+g.ammo : "NO WEAPON", 20, 90);
+
+      if (g.hp <= 0) {
+        ctx.fillStyle = "#000000bb";
+        ctx.fillRect(0,0,900,600);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 45px Arial";
+        ctx.fillText("GAME OVER", 320, 300);
+      }
+
+      if (g.bots.every(b => b.hp <= 0)) {
+        ctx.fillStyle = "white";
+        ctx.font = "bold 40px Arial";
+        ctx.fillText("VICTORY!", 370, 300);
+      }
+
+      if (g.hp > 0 && g.bots.some(b => b.hp > 0)) {
+        requestAnimationFrame(draw);
+      }
+    }
+
+    draw();
+    return () => { running = false; };
+  }, []);
+
+  function pickup() {
+    const g = game.current;
+    if (Math.hypot(g.x-492, g.y-282) < 75 && !g.gun) {
+      g.gun = true;
+      g.ammo = 60;
+    }
+  }
+
+  function control(name: keyof typeof input.current, value: boolean) {
+    input.current[name] = value;
+  }
+
+  const btnStyle: React.CSSProperties = {
+    background: "#263b50",
+    color: "white",
+    border: "2px solid #8197aa",
+    borderRadius: 12,
+    padding: "14px 20px",
+    fontSize: 20,
+    touchAction: "none"
+  };
+
+  function hold(name: keyof typeof input.current) {
+    return {
+      onPointerDown: (e: React.PointerEvent) => {
+        e.preventDefault();
+        control(name, true);
+      },
+      onPointerUp: () => control(name, false),
+      onPointerLeave: () => control(name, false),
+      onPointerCancel: () => control(name, false)
+    };
+  }
+
+  return (
+    <div style={{
+      background:"#101820", color:"white",
+      minHeight:"100vh", textAlign:"center",
+      padding:8, fontFamily:"Arial"
+    }}>
+      <h1 style={{color:"#f1c40f"}}>T.AFG BATTLE</h1>
+      <canvas ref={canvasRef}
+        width={900} height={600}
+        style={{
+          width:"100%", maxWidth:900,
+          border:"2px solid #718096",
+          borderRadius:10, touchAction:"none"
+        }}
+      />
+      <div style={{
+        display:"flex", justifyContent:"space-around",
+        alignItems:"center", marginTop:15
+      }}>
+        <div style={{
+          display:"grid",
+          gridTemplateColumns:"repeat(3,60px)",
+          gap:5
+        }}>
+          <span />
+          <button style={btnStyle} {...hold("up")}>▲</button>
+          <span />
+          <button style={btnStyle} {...hold("left")}>◀</button>
+          <button style={btnStyle} {...hold("down")}>▼</button>
+          <button style={btnStyle} {...hold("right")}>▶</button>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          <button style={btnStyle} onClick={pickup}>
+            PICK GUN
+          </button>
+          <button style={{
+            ...btnStyle,
+            background:"#b52b2b"
+          }} {...hold("shoot")}>
+            FIRE
+          </button>
+        </div>
+      </div>
+      <p>Move • Pick up weapon • Fight enemies</p>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<Game />);
