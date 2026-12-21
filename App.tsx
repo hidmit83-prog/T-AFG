@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GameHUD } from './components/GameHUD';
+import { GameHUD } from './GameHUD';
 import { PauseOverlay, ResultOverlay, TitleOverlay, type LocalProfileEntry } from './OverlayScreens';
 import { DEFAULT_ATTACHMENTS, type LoadoutAttachments } from './attachments';
 import { BattleRoyaleEngine, type LobbyTab } from './engine';
